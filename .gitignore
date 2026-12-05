@@ -1,0 +1,7 @@
+node_modules/
+.env*
+*.log
+.DS_Store
+Thumbs.db
+*.backup.csv
+batch_01_first_500 (1).csv

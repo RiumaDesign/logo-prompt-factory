@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logo Prompt Factory — 10,000 Prompts Production Workspace</title>
+  <meta name="description" content="Local-first brand identity prompt management system for Flow AI to Adobe Illustrator production pipeline.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Modular Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="brand-title">
+        <div class="brand-logo-icon">LPF</div>
+        <div>
+          <h1>Logo Prompt Factory <span class="badge-pill" id="headerPromptCount">10,000 Prompts • Dual Style</span></h1>
+          <p>Vintage Woodcut Badges &bull; Rusty Standalone Icons &bull; Flow AI Generator &rarr; Illustrator Master Vector</p>
+        </div>
+      </div>
+
+      <div class="header-tools">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase;">Database:</span>
+          <select id="selectDataset" class="select-control" style="padding: 5px 10px; font-size: 12px; font-weight: 600; min-width: 250px; background: var(--surface-card); border: 1px solid var(--primary);">
+            <option value="logo_prompt_database_combined_10000.csv" selected>📚 Semua Style (10.000 Prompts)</option>
+            <option value="rusty_grunge_logo_prompt_database_5000.csv">⚡ Style 2: Rusty Grunge (5.000 Prompts)</option>
+            <option value="logo_prompt_database_5000.csv">🏷️ Style 1: Vintage Badge (5.000 Prompts)</option>
+          </select>
+        </div>
+
+        <div class="sync-status" title="Local IndexedDB sync active">
+          <span class="sync-dot"></span>
+          <span id="syncText">Auto-Saved locally</span>
+        </div>
+        <button id="themeToggle" class="btn btn-icon" title="Toggle Dark/Light Mode">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button id="btnMicrostockTipsModal" class="btn btn-sm" title="Panduan Lengkap Optimasi Upload Microstock">
+          💡 Tips Microstock
+        </button>
+        <button id="btnBatchExport" class="btn btn-accent" title="Export sub-batch for Flow AI">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Sub-Batch Copier
+        </button>
+        <button id="btnAiPack" class="btn" title="Download Illustrator Production Manifest">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Illustrator Pack
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS STRIP -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <span class="stat-label">Total Prompts</span>
+      <span class="stat-val" id="statTotal">0</span>
+      <span class="stat-sub">10 Batches &times; 500 Items</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Filtered Matches</span>
+      <span class="stat-val" id="statFiltered">0</span>
+      <span class="stat-sub">Active search &amp; filter view</span>
+    </div>
+    <div class="stat-card c-pass">
+      <span class="stat-label">Curation Approved</span>
+      <span class="stat-val" id="statPass">0</span>
+      <span class="stat-sub">Ready for vectorization</span>
+    </div>
+    <div class="stat-card c-vec">
+      <span class="stat-label">Vector QA Pass</span>
+      <span class="stat-val" id="statVector">0</span>
+      <span class="stat-sub">Adobe Illustrator Master Cleaned</span>
+    </div>
+    <div class="stat-card c-ip">
+      <span class="stat-label">IP Review Pass</span>
+      <span class="stat-val" id="statIp">0</span>
+      <span class="stat-sub">Commercial clearance checked</span>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main>
+    <!-- FILTERS SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">
+          <span>Active Filters</span>
+          <button id="btnResetFilters" class="btn btn-sm">Reset</button>
+        </div>
+
+        <div class="form-group">
+          <label>Style Version / Family</label>
+          <select id="filterStyleFamily" class="select-control" style="font-weight: 600;">
+            <option value="">All Styles (Style 1 &amp; Style 2)</option>
+            <option value="Style 1: Vintage Badge &amp; Emblem">🏷️ Style 1: Vintage Badge &amp; Emblem</option>
+            <option value="Style 2: Rusty Icon + Wordmark">⚡ Style 2: Rusty Icon + Wordmark</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Batch Partition</label>
+          <select id="filterBatch" class="select-control">
+            <option value="">All 10 Batches (5,000)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Business Industry</label>
+          <select id="filterIndustry" class="select-control">
+            <option value="">All 30 Industries</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Visual Logo Style</label>
+          <select id="filterStyle" class="select-control">
+            <option value="">All Styles</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Color Palette</label>
+          <select id="filterPalette" class="select-control">
+            <option value="">All Palettes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Production Status</div>
+
+        <div class="form-group">
+          <label>AI Generation</label>
+          <select id="filterGen" class="select-control">
+            <option value="">All</option>
+            <option value="NOT_STARTED">NOT_STARTED</option>
+            <option value="GENERATED">GENERATED</option>
+            <option value="REGENERATE">REGENERATE</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Curation Review</label>
+          <select id="filterCur" class="select-control">
+            <option value="">All</option>
+            <option value="PENDING">PENDING</option>
+            <option value="PASS">PASS</option>
+            <option value="REJECT">REJECT</option>
+            <option value="REVIEW">REVIEW</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Vector QA Status</label>
+          <select id="filterVec" class="select-control">
+            <option value="">All</option>
+            <option value="NOT_STARTED">NOT_STARTED</option>
+            <option value="REDRAWN">REDRAWN</option>
+            <option value="CLEANED">CLEANED</option>
+            <option value="QA_PASS">QA_PASS</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>IP Review Status</label>
+          <select id="filterIp" class="select-control">
+            <option value="">All</option>
+            <option value="PENDING">PENDING</option>
+            <option value="PASS">PASS</option>
+            <option value="REVIEW">REVIEW</option>
+            <option value="REJECT">REJECT</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Database Storage</div>
+        
+        <div class="form-group">
+          <label>Import New CSV Database</label>
+          <input type="file" id="fileCsvInput" accept=".csv,text/csv" class="input-control" style="font-size: 11px;">
+        </div>
+
+        <div class="btn-group-grid" style="margin-top: 10px;">
+          <button id="btnExportFiltered" class="btn btn-primary btn-sm">Export Filtered</button>
+          <button id="btnExportAll" class="btn btn-sm">Export All CSV</button>
+        </div>
+        <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+          <button id="btnExportMicrostockFiltered" class="btn btn-accent btn-sm" style="width: 100%;" title="Export CSV khusus metadata Microstock (Adobe, Shutterstock, Freepik) untuk item yang difilter">
+            📦 Export Microstock CSV (Filtered)
+          </button>
+          <button id="btnExportMicrostockAll" class="btn btn-sm" style="width: 100%;" title="Export CSV khusus metadata Microstock untuk seluruh 5.000 prompt">
+            📦 Export Microstock CSV (All 5,000)
+          </button>
+          <button id="btnExportMeta" class="btn btn-sm" style="width: 100%;">Export Metadata Only</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <p style="font-size: 11px; color: var(--text-dim); line-height: 1.4;">
+          <strong>Commercial Safety Note:</strong> Fictional brand names and generated vectors should always be vetted for trademark availability, marketplace acceptance, and original silhouette clearance before commercial distribution.
+        </p>
+      </div>
+    </aside>
+
+    <!-- MAIN CARDS VIEW -->
+    <section class="content-area">
+      <!-- TOP TOOLBAR -->
+      <div class="toolbar-top">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search brand name, ID (e.g. LOGO-00001), symbol concept, industry, style...">
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="btnCopyQuick25" class="btn btn-sm" title="Copy first 25 prompts of current view">
+            Copy Sub-Batch (25)
+          </button>
+          <label style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+            Per Page
+            <select id="selectPageSize" class="select-control" style="width: auto; padding: 4px 8px; font-size: 12px;">
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- STYLE FAMILY SWITCHER TABS -->
+      <div class="style-switch-bar" id="styleSwitchTabs">
+        <button class="style-tab-btn active" data-style-family="">
+          <span>Semua Style (5.000)</span>
+        </button>
+        <button class="style-tab-btn" data-style-family="Style 1: Vintage Badge &amp; Emblem">
+          <span>🏷️ Style 1: Vintage Badge &amp; Emblem (2.500)</span>
+        </button>
+        <button class="style-tab-btn" data-style-family="Style 2: Rusty Icon + Wordmark">
+          <span>⚡ Style 2: Rusty Icon + Wordmark (2.500)</span>
+        </button>
+      </div>
+
+      <!-- CARDS CONTAINER -->
+      <div class="cards-grid" id="cardsContainer">
+        <!-- Injected via JavaScript -->
+      </div>
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pagination-bar">
+        <div class="page-info" id="paginationInfo">
+          Showing 1 - 20 of 5,000 results
+        </div>
+        <div class="pagination-controls">
+          <button id="btnPrevPage" class="btn btn-sm">&larr; Previous</button>
+          <span id="pageCurrentIndicator" style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 0 8px;">Page 1</span>
+          <button id="btnNextPage" class="btn btn-sm">Next &rarr;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SUB-BATCH COPIER MODAL -->
+  <div class="modal-overlay" id="batchModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Flow AI Sub-Batch Copier</h3>
+        <button class="modal-close" id="btnCloseModal">&times;</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted);" id="modalDesc">
+        Pilih jumlah sub-batch untuk disalin langsung ke Flow AI / Midjourney / Stable Diffusion.
+      </p>
+      <div id="batchButtonsRow" style="display: flex; gap: 8px; margin: 12px 0;">
+        <button class="btn btn-sm" data-batch-size="10">10 Pertama</button>
+        <button class="btn btn-sm btn-primary" data-batch-size="25">25 Pertama (Disarankan)</button>
+        <button class="btn btn-sm" data-batch-size="50">50 Pertama</button>
+        <button class="btn btn-sm" data-batch-size="100">100 Pertama</button>
+      </div>
+      <textarea id="modalBatchContent" class="modal-textarea" readonly style="user-select: text; -webkit-user-select: text; cursor: text;"></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn btn-primary" id="btnCopyModalClipboard">Salin ke Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MICROSTOCK OPTIMIZATION TIPS MODAL -->
+  <div class="modal-overlay" id="microstockGuideModal">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3 class="modal-title">💡 Panduan Lengkap Optimasi Metadata Microstock</h3>
+        <button class="modal-close" id="btnCloseMicrostockModal">&times;</button>
+      </div>
+      <div style="font-size: 13px; line-height: 1.6; color: var(--text); display: flex; flex-direction: column; gap: 14px; margin-top: 12px; max-height: 65vh; overflow-y: auto; padding-right: 6px;">
+        <div style="background: rgba(245, 158, 11, 0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px;">
+          <strong style="color: var(--accent);">Standar Desain Vintage Rustic &amp; Microstock SEO:</strong> Setiap prompt menghasilkan logo badge otentik dengan estetika linocut, letterpress, distressed screenprint, dan grunge rustic yang kaya tekstur vintage, lengkap dengan metadata siap upload untuk Adobe Stock, Shutterstock, dan Freepik.
+        </div>
+
+        <div>
+          <h4 style="font-size: 14px; color: #fbbf24; margin-bottom: 4px;">🎯 1. 10 Keyword Pertama Paling Berpengaruh</h4>
+          <p style="color: var(--text-muted);">Algoritma search engine Adobe Stock &amp; Shutterstock memberikan bobot tertinggi pada 10 keyword pertama. Generator ini secara otomatis menempatkan konsep inti (industri, objek spesifik, logo, badge, emblem, vintage, rustic) di 10 posisi awal dengan tanda bintang oranye.</p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 14px; color: #a78bfa; margin-bottom: 4px;">📏 2. Batas Karakter Title Adobe Stock (Maksimal 70 Karakter)</h4>
+          <p style="color: var(--text-muted);">Adobe Stock memiliki batas title ketat 70 karakter. Sistem ini menyediakan <strong>Opsi Title Lebih Pendek</strong> yang dijamin &le; 70 karakter, sementara title standar yang lebih panjang dan kaya kata kunci disediakan untuk Shutterstock &amp; Freepik.</p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 14px; color: #34d399; margin-bottom: 4px;">🔍 3. Hanya Keyword Visual yang Ada (No Misleading Tags)</h4>
+          <p style="color: var(--text-muted);">Keyword menyesatkan (spam tags) bisa menyebabkan aset ditolak kurator atau penalti algoritma. Sistem hanya menyertakan keyword yang relevan dengan ikon, industri, dan gaya visual yang digenerate.</p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 14px; color: #f87171; margin-bottom: 4px;">🚫 4. Hindari Merek Dagang &amp; Tahun Berdiri di Keyword</h4>
+          <p style="color: var(--text-muted);">Keyword tidak menyertakan nama merek rekaan spesifik atau tahun tertentu (misal: "Est 2016") karena platform microstock melarang tag tahun spesifik kecuali relevan secara sejarah universal.</p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 14px; color: #f87171; margin-bottom: 4px;">7. Tanpa Merek Fiktif, Nama Orang, atau Tahun di Keywords</h4>
+          <p style="color: var(--text-muted);">Jangan memasukkan nama merek fiktif atau tahun ke daftar keywords karena melanggar panduan contributor. Keyword difokuskan pada nilai komersial dan deskriptif.</p>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+        <button class="btn btn-primary" id="btnUnderstandMicrostock">Saya Paham, Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST MESSAGE -->
+  <div class="toast" id="toastMessage">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toastText">Prompt copied to clipboard!</span>
+  </div>
+
+  <!-- LOGIC & LOCAL INDEXEDDB SCRIPT -->
+
+  <!-- Modular Application Logic -->
+  <script src="app.js" defer></script>
+</body>
+</html>
